@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ресто в евро</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+    .app {
+      max-width: 420px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 12px rgba(0,0,0,0.15);
+    }
+    h1 {
+      text-align: center;
+      font-size: 28px;
+    }
+    input, button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      font-size: 20px;
+    }
+    button {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+    button.reset {
+      background: #9e9e9e;
+    }
+    .result {
+      margin-top: 25px;
+      font-size: 26px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .error {
+      color: #c62828;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>💶 Ресто в евро</h1>
+
+    <input
+      type="number"
+      step="0.01"
+      id="payer"
+      placeholder="Сума за плащане (евро)"
+    >
+
+    <input
+      type="number"
+      step="0.01"
+      id="donne"
+      placeholder="Дадена сума (лева)"
+    >
+
+    <button onclick="calculer()">ИЗЧИСЛИ</button>
+    <button class="reset" onclick="resetApp()">РЕСТАРТ</button>
+
+    <div class="result" id="resultat"></div>
+  </div>
+
+  <script>
+    // Taux fixe officiel
+    const TAUX = 1.95583; // 1 € = 1.95583 лв.
+
+    function arrondirCentime(valeur) {
+      return Math.round(valeur * 100) / 100;
+    }
+
+    function calculer() {
+      const aPayerEuro =
+        parseFloat(document.getElementById("payer").value) || 0;
+
+      const donneLeva =
+        parseFloat(document.getElementById("donne").value) || 0;
+
+      // Conversion leva → euro
+      const donneEuro = donneLeva / TAUX;
+
+      // Calcul du rendu
+      const renduBrut = donneEuro - aPayerEuro;
+      const renduEuro = arrondirCentime(renduBrut);
+
+      const resultatDiv = document.getElementById("resultat");
+
+      if (renduEuro < 0) {
+        resultatDiv.innerHTML =
+          `<span class="error">Недостатъчна сума</span><br>
+           Липсват: ${arrondirCentime(Math.abs(renduEuro)).toFixed(2)} €`;
+      } else {
+        resultatDiv.innerHTML =
+          `Ресто: ${renduEuro.toFixed(2)} €`;
+      }
+    }
+
+    function resetApp() {
+      document.getElementById("payer").value = "";
+      document.getElementById("donne").value = "";
+      document.getElementById("resultat").innerHTML = "";
+    }
+  </script>
+</body>
+</html>
